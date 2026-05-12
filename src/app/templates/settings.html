@@ -1,0 +1,125 @@
+{% extends "base.html" %}
+
+{% block title %}Settings - YouTube Dashboard{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h2>Settings</h2>
+    <p>Update local configuration and run maintenance actions.</p>
+</div>
+
+{% if quota_summary %}
+<div class="card">
+    <h2>API Quota</h2>
+    {% if quota_summary.warning %}
+    <div class="errors">
+        Estimated YouTube API usage is above {{ quota_summary.warning_threshold_units }} units today.
+        Consider increasing the collection interval or monitoring fewer channels.
+    </div>
+    {% endif %}
+    <div class="stats">
+        <div class="stat">
+            <div class="label">Used Today</div>
+            <div class="value">{{ quota_summary.total_units }}</div>
+        </div>
+        <div class="stat">
+            <div class="label">Free Daily Quota</div>
+            <div class="value">{{ quota_summary.free_quota_units }}</div>
+        </div>
+        <div class="stat">
+            <div class="label">Warning Level</div>
+            <div class="value">{{ quota_summary.warning_threshold_units }}</div>
+        </div>
+    </div>
+    {% if quota_summary.by_call_type %}
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Call Type</th>
+                    <th>Calls</th>
+                    <th>Estimated Units</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for call_type, item in quota_summary.by_call_type.items() %}
+                <tr>
+                    <td>{{ call_type }}</td>
+                    <td>{{ item.calls }}</td>
+                    <td>{{ item.units }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <p class="empty">No YouTube API usage recorded today.</p>
+    {% endif %}
+</div>
+{% endif %}
+
+{% if message %}
+<div class="notice">{{ message }}</div>
+{% endif %}
+
+{% if errors %}
+<div class="errors">
+    <strong>Unable to complete that action:</strong>
+    <ul>
+        {% for error in errors %}
+        <li>{{ error }}</li>
+        {% endfor %}
+    </ul>
+</div>
+{% endif %}
+
+<div class="card">
+    <form method="POST" class="form-grid">
+        <label>
+            YouTube API key
+            <input type="password" name="youtube_api_key" autocomplete="off" placeholder="Leave blank to keep current key">
+            {% if form.youtube_api_key_masked %}
+                <span class="meta">Current key: {{ form.youtube_api_key_masked }}</span>
+            {% endif %}
+        </label>
+
+        <label>
+            YouTube channels to monitor
+            <textarea name="channels" required>{{ form.channels }}</textarea>
+            <span class="meta">Enter one per line: channel ID, @handle, youtube.com/@handle URL, or youtube.com/channel/UC... URL. Saved config uses canonical channel IDs.</span>
+        </label>
+
+        <label>
+            Collection interval hours
+            <input type="number" name="collection_interval_hours" value="{{ form.collection_interval_hours }}" min="0.25" step="0.25" required>
+        </label>
+
+        <label>
+            Outlier multiplier
+            <input type="number" name="outlier_multiplier" value="{{ form.outlier_multiplier }}" min="1" step="0.1" required>
+        </label>
+
+        <label>
+            Pushover token
+            <input type="password" name="pushover_token" autocomplete="off" placeholder="Leave blank to keep current token">
+            {% if form.pushover_token_masked %}
+                <span class="meta">Current token: {{ form.pushover_token_masked }}</span>
+            {% endif %}
+        </label>
+
+        <label>
+            Pushover user key
+            <input type="password" name="pushover_user" autocomplete="off" placeholder="Leave blank to keep current user key">
+            {% if form.pushover_user_masked %}
+                <span class="meta">Current user key: {{ form.pushover_user_masked }}</span>
+            {% endif %}
+        </label>
+
+        <div class="button-row">
+            <button type="submit" name="action" value="save">Save Settings</button>
+            <button type="submit" name="action" value="run_collection" class="secondary">Run Collection Now</button>
+            <button type="submit" name="action" value="send_test_notification" class="secondary">Send Test Notification</button>
+        </div>
+    </form>
+</div>
+{% endblock %}

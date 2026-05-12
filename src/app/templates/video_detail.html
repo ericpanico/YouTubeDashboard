@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+
+{% block title %}{{ video.title }} - YouTube Dashboard{% endblock %}
+
+{% block content %}
+<div class="card">
+    <p><a href="/channel/{{ channel.channel_id }}">← Back to {{ channel.name }}</a></p>
+    <h2>{{ video.title }}</h2>
+    <p class="meta">
+        {% if video.is_short %}<span class="badge short">Short</span>{% else %}<span class="badge long">Long</span>{% endif %}
+        Published {% if video.publish_date %}{{ video.publish_date.strftime('%Y-%m-%d %H:%M') }}{% else %}unknown{% endif %}
+    </p>
+</div>
+
+<div class="stats">
+    <div class="stat">
+        <div class="label">Current Views</div>
+        <div class="value">{% if summary.latest %}{{ "{:,}".format(summary.latest.views) }}{% else %}—{% endif %}</div>
+    </div>
+    <div class="stat">
+        <div class="label">View Velocity</div>
+        <div class="value">{{ "%.1f" % velocity }} /hr</div>
+    </div>
+    <div class="stat">
+        <div class="label">Views Gained</div>
+        <div class="value">{{ "{:,}".format(summary.views_gained) }}</div>
+    </div>
+    <div class="stat">
+        <div class="label">Duration</div>
+        <div class="value">
+            {% if video.duration is not none %}
+                {{ (video.duration // 60) | int }}:{{ (video.duration % 60) | string | zfill(2) }}
+            {% else %}
+                —
+            {% endif %}
+        </div>
+    </div>
+    <div class="stat">
+        <div class="label">Snapshots</div>
+        <div class="value">{{ snapshots | length }}</div>
+    </div>
+</div>
+
+<div class="card">
+    <h3>📊 Performance Snapshots</h3>
+    {% if snapshots %}
+        <p class="meta">
+            First snapshot: {{ summary.first.snapshot_date.strftime('%Y-%m-%d %H:%M') }}.
+            Latest snapshot: {{ summary.latest.snapshot_date.strftime('%Y-%m-%d %H:%M') }}.
+        </p>
+        <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Date</th>
+                    <th>Views</th>
+                    <th>Likes</th>
+                    <th>Comments</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for snapshot in snapshots %}
+                <tr>
+                    <td class="meta">{{ snapshot.snapshot_date.strftime('%Y-%m-%d %H:%M') }}</td>
+                    <td>{{ "{:,}".format(snapshot.views or 0) }}</td>
+                    <td>{{ "{:,}".format(snapshot.likes or 0) }}</td>
+                    <td>{{ "{:,}".format(snapshot.comments or 0) }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        </div>
+    {% else %}
+        <p class="empty">No snapshots yet.</p>
+    {% endif %}
+</div>
+
+<div class="card">
+    <h3>📝 Transcript</h3>
+    {% if transcript and transcript.transcript_text %}
+        <div class="transcript">{{ transcript.transcript_text }}</div>
+        <p class="meta" style="margin-top: 10px;">Language: {{ transcript.language or 'Unknown' }} | Words: {{ transcript.word_count or '?' }}</p>
+    {% elif transcript %}
+        <p class="empty">A transcript pull was attempted, but no transcript was available.</p>
+    {% else %}
+        <p class="empty">No transcript has been stored for this video yet.</p>
+    {% endif %}
+</div>
+
+{% if alerts %}
+<div class="alert">
+    <strong>⚠️ Alerts</strong>
+    {% for alert in alerts %}
+        <div>{{ alert.message }} <span class="meta">({{ alert.sent_at.strftime('%Y-%m-%d %H:%M') }})</span></div>
+    {% endfor %}
+</div>
+{% endif %}
+
+<div class="card">
+    <p><a href="{{ video.url }}" target="_blank">▶️ Watch on YouTube →</a></p>
+</div>
+{% endblock %}

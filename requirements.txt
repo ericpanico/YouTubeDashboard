@@ -1,0 +1,9 @@
+SQLAlchemy==2.0.30
+click==8.1.7
+pytest==8.2.2
+python-dotenv==1.0.0
+google-api-python-client==2.130.0
+isodate==0.6.1
+yt-dlp==2024.8.6
+Flask==3.0.0
+requests==2.34.0

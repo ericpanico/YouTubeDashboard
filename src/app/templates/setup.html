@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+
+{% block title %}Setup - YouTube Dashboard{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h2>First-Run Setup</h2>
+    <p>Configure the local dashboard before collection starts.</p>
+</div>
+
+{% if errors %}
+<div class="errors">
+    <strong>Setup needs attention:</strong>
+    <ul>
+        {% for error in errors %}
+        <li>{{ error }}</li>
+        {% endfor %}
+    </ul>
+</div>
+{% endif %}
+
+<div class="card">
+    <form method="POST" class="form-grid">
+        <label>
+            YouTube API key
+            <input type="password" name="youtube_api_key" value="{{ form.youtube_api_key }}" autocomplete="off" required>
+            {% if form.youtube_api_key_masked %}
+                <span class="meta">Current key: {{ form.youtube_api_key_masked }}</span>
+            {% endif %}
+        </label>
+
+        <label>
+            YouTube channels to monitor
+            <textarea name="channels" placeholder="@GoogleDevelopers" required>{{ form.channels }}</textarea>
+            <span class="meta">Enter one per line: @handle, youtube.com/@handle URL, or youtube.com/channel/UC... URL.</span>
+        </label>
+
+        <input type="hidden" name="collection_interval_hours" value="{{ form.collection_interval_hours }}">
+        <input type="hidden" name="outlier_multiplier" value="{{ form.outlier_multiplier }}">
+
+        <div class="button-row">
+            <button type="submit">Save Setup</button>
+        </div>
+    </form>
+</div>
+{% endblock %}

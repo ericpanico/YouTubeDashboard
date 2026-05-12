@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+
+{% block title %}Home - YouTube Dashboard{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h2>Monitored Channels</h2>
+    {% if channel_stats %}
+        <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Channel</th>
+                    <th>Subscribers</th>
+                    <th>Total Views</th>
+                    <th>Tracked Videos</th>
+                    <th>Latest Video</th>
+                    <th>Last Updated</th>
+                    <th class="actions"></th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in channel_stats %}
+                <tr>
+                    <td><strong>{{ item.channel.name }}</strong></td>
+                    <td>{% if item.snapshot %}{{ "{:,}".format(item.snapshot.subscribers) }}{% else %}—{% endif %}</td>
+                    <td>{% if item.snapshot %}{{ "{:,}".format(item.snapshot.total_views) }}{% else %}—{% endif %}</td>
+                    <td>{{ item.video_count }}</td>
+                    <td>
+                        {% if item.latest_video %}
+                            <a href="/video/{{ item.latest_video.video_id }}">{{ item.latest_video.title }}</a>
+                        {% else %}
+                            —
+                        {% endif %}
+                    </td>
+                    <td class="meta">{% if item.snapshot %}{{ item.snapshot.snapshot_date.strftime('%Y-%m-%d %H:%M') }}{% else %}Never{% endif %}</td>
+                    <td class="actions"><a href="/channel/{{ item.channel.channel_id }}">View</a></td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        </div>
+    {% else %}
+        <p class="empty">No channels monitored yet. Use <code>python -m src.app collect --channel CHANNEL_ID</code> to add channels.</p>
+    {% endif %}
+</div>
+{% endblock %}

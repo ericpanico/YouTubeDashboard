@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+
+{% block title %}{{ channel.name }} - YouTube Dashboard{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h2>{{ channel.name }}</h2>
+    <p><a href="/">← Back to Home</a></p>
+</div>
+
+<div class="filter">
+    <form method="GET">
+        <label>
+            From
+            <input type="date" name="date_from" value="{{ filters.date_from }}">
+        </label>
+        <label>
+            To
+            <input type="date" name="date_to" value="{{ filters.date_to }}">
+        </label>
+        
+        <label>
+            Type
+            <select name="type">
+                <option value="all" {% if filters.type == 'all' %}selected{% endif %}>All Videos</option>
+                <option value="shorts" {% if filters.type == 'shorts' %}selected{% endif %}>Shorts Only</option>
+                <option value="long" {% if filters.type == 'long' %}selected{% endif %}>Long-form Only</option>
+            </select>
+        </label>
+        
+        <label>
+            Sort
+            <select name="sort">
+                <option value="publish_date" {% if filters.sort == 'publish_date' %}selected{% endif %}>Publish Date</option>
+                <option value="views" {% if filters.sort == 'views' %}selected{% endif %}>Views</option>
+                <option value="velocity" {% if filters.sort == 'velocity' %}selected{% endif %}>Velocity</option>
+            </select>
+        </label>
+        
+        <label class="checkbox">
+            <input type="checkbox" name="outliers_only" value="true" {% if filters.outliers_only %}checked{% endif %}>
+            Outliers Only
+        </label>
+        
+        <button type="submit">Filter</button>
+    </form>
+</div>
+
+<div class="card">
+    <h2>Videos ({{ videos | length }})</h2>
+    {% if videos %}
+        <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Title</th>
+                    <th>Published</th>
+                    <th>Views</th>
+                    <th>Velocity</th>
+                    <th>Snapshots</th>
+                    <th>Type</th>
+                    <th>Status</th>
+                    <th class="actions"></th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in videos %}
+                <tr>
+                    <td><strong>{{ item.video.title }}</strong></td>
+                    <td class="meta">{% if item.video.publish_date %}{{ item.video.publish_date.strftime('%Y-%m-%d') }}{% else %}—{% endif %}</td>
+                    <td>{% if item.snapshot %}{{ "{:,}".format(item.snapshot.views) }}{% else %}—{% endif %}</td>
+                    <td>{{ "%.1f" % item.velocity }} views/hr</td>
+                    <td>{{ item.snapshot_count }}</td>
+                    <td>
+                        {% if item.video.is_short %}
+                            <span class="badge short">Short</span>
+                        {% else %}
+                            <span class="badge long">Long</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if item.is_outlier %}
+                            <span class="badge outlier">⚡ Outlier</span>
+                        {% endif %}
+                    </td>
+                    <td class="actions"><a href="/video/{{ item.video.video_id }}">View</a></td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        </div>
+    {% else %}
+        <p class="empty">No videos match the selected filters.</p>
+    {% endif %}
+</div>
+{% endblock %}

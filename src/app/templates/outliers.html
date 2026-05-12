@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+
+{% block title %}Outliers - YouTube Dashboard{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h2>🚀 Detected Outliers</h2>
+    <p>Videos with unusually high view velocity.</p>
+</div>
+
+{% if alerts %}
+    {% for item in alerts %}
+    <div class="card">
+        <div style="display: flex; justify-content: space-between; align-items: start;">
+            <div>
+                <h3><span class="badge outlier">⚡</span> {{ item.video.title if item.video else 'Unknown' }}</h3>
+                <p class="meta">
+                    {% if item.channel %}{{ item.channel.name }}{% endif %} • 
+                    {{ item.alert.sent_at.strftime('%Y-%m-%d %H:%M') }}
+                </p>
+                <p>{{ item.alert.message }}</p>
+                {% if item.snapshot %}
+                <p class="meta">Current Views: {{ "{:,}".format(item.snapshot.views) }}</p>
+                {% endif %}
+                <p class="meta">Velocity: {{ "%.1f" % item.velocity }} views/hr</p>
+            </div>
+            <div style="text-align: right;">
+                {% if item.video %}
+                    <a href="/video/{{ item.video.video_id }}" style="display: inline-block; margin-top: 10px;">View Details</a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+{% else %}
+    <div class="card">
+        <p class="empty">No outliers detected yet.</p>
+    </div>
+{% endif %}
+{% endblock %}
